@@ -19,7 +19,7 @@ Use UTF-8 and one line per record. The scanner writes both keys. A separate meta
 
 Build from tools/library with Go 1.23 or later. Run go test ./... before building. For the A23 use CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o scan .
 
-Copy scan and start.sh into ~/.config/kennel/scan-v1 and systems.json into its data subdirectory. Install tool.puppy under ~/.local/share/applications with the launcher in ~/ports/kennel. Select Tools Ã¢â€ â€™ Update game library. To run without network access, use sh ~/.config/kennel/scan-v1/start.sh offline.
+Copy scan and start.sh into ~/.config/kennel/scan-v1 and systems.json into its data subdirectory. Install tool.puppy under ~/.local/share/applications with the launcher in ~/ports/kennel. Select Tools > Update game library. To run without network access, use sh ~/.config/kennel/scan-v1/start.sh offline.
 
 The supplied systems.json describes folder names under ~/roms, Libretro system IDs, extensions, display names and optional locally trusted command templates. Leave templates empty for ordinary archive entries. The legacy named-entry importer reads an existing ga36-v1/games.puppy catalog. No personal catalogs are bundled.
 
@@ -46,6 +46,31 @@ The firmware must already have a working USB device controller, configfs g1 with
 The root-owned directory /opt/ga36-usb contains executable check, live, phone-dhcp and busybox. Start live only after initializing the MTP gadget, with the original USB manager stopped and a recovery path available. The optional boot argument assumes an initialized unbound gadget. Install ga36-mode under /usr/local/bin and use the lines from profile.ini.example in the platform section only on supported installations. Restore the original profile and firmware startup routine to roll back.
 
 Automatic mode prepares NCM when USB power drops and the controller reports a detached cable. Allow about three seconds between hosts. On a configured connection without carrier it falls back to MTP after about seven seconds. This is a heuristic. A PC with an NCM driver may need PC files mode. Finish transfers before switching modes. Android Ethernet tethering still requires enabling sharing on the phone. The kernel supplies MAC addresses unless the integrator provides a device-local host-addr. The portable variant has not been tested with every phone. Optional phone-ssh is a local executable hook. No SSH service or credentials are installed by these scripts.
+
+## Controller calibration
+
+Select Settings, then Controller calibration in the System section. Without the Linux helper the graphs show SDL gamepad axes only. With it, press Calibrate, rest both sticks for three seconds, sweep both in full circles, and select Review. The shorter throw on each axis determines its symmetric usable range with a four-count margin. Both directions must reach at least 60 counts. Use X to compare raw driver input and the preview. D-pad up/down selects deadzone, sensitivity or filtering. Left/right changes values. Save applies both sticks together. Back cancels. Y offers a confirmed factory reset.
+
+The preview estimates joystick correction. Filtering changes take effect after saving. Linux evdev consumers may handle flat zones differently or cache ranges until reopened. The helper also sets legacy joystick corrections. This does not change the gamepad microcontroller.
+
+### Optional firmware integration for GA36-MB
+
+Only use with the GA36-MB Gamepad, a four-axis 0 to 255 Linux driver, js0, evdev, the player account and goodluckOS init scripts. Inspect any existing calibration service first. Back up its files and disable conflicting overrides. Do not copy calibration values between units.
+
+1. In tools/padcal run GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -trimpath -o kennel-pad main.go. On Linux run go test main.go main_test.go for the arithmetic and validation tests.
+2. As the firmware administrator install kennel-pad and S97padcal as root-owned mode 0755 in /usr/local/bin and /etc/init.d respectively. Run /etc/init.d/S97padcal start before starting Kennel. The socket /run/kennel-pad.sock accepts local requests from the player group. Run kennel-pad status to see four live values and the profile.
+3. The root-owned /etc/kennel-pad.conf stores four centers, four radii, deadzone, sensitivity percent and fuzz. The service validates settings and restores the previous axis parameters on save failure. To roll back, restore defaults in the UI, stop the service, remove its startup entry and reboot. Keep the profile backup for recovery.
+
+## Packaging Moonlight with goodluckOS
+
+From the repository root, build the client before staging Kennel:
+
+    docker build --platform linux/arm/v7 --output type=local,dest=build/moonlight tools/moonlight
+    scripts/stage-glos.sh
+
+The staging script includes a Ports entry, Moonlight Embedded, its private libraries, and the controls adapter when build/moonlight exists. Omit that directory to build the standard package. No local hosts or keys are copied. The client needs the firmware SDL2 and ALSA libraries. Review the upstream licenses and provide corresponding source and notices before redistributing binaries.
+
+Provision a persistent private directory /opt/ga36-moonlight/keys owned by player with mode 0700 outside the exported HOME volume. The first launch prompts for the Sunshine host in Kennel Terminal. Enter the pairing PIN in Sunshine, then launch Moonlight again. For re-pairing run sh ~/ports/kennel/moonlight/setup.sh. The separate /opt installation described below is an alternative for existing systems.
 
 ## Optional Moonlight controls
 

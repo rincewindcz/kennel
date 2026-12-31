@@ -4,6 +4,7 @@
 #include <unistd.h>
 
 #include "art.h"
+#include "calibration.h"
 #include "backup.h"
 #include "home.h"
 #include "panels.h"
@@ -325,6 +326,9 @@ void App::openSettings() {
             MenuItem limit;
             if (chargeLimitItem(limit)) m.push_back(std::move(limit));
         }
+        m.push_back(items::link("gamepad-2", "Controller calibration", [] {
+            app.push(std::make_unique<Calibration>());
+        }));
         if (platform.hasUsbModes()) m.push_back(usbModeItem());
         m.push_back(items::link("hard-drive", "Backup", [] { openBackup(); }));
         m.push_back(items::toggle("terminal", "Expert mode", [] { return settings.expert; }, [](bool v) {

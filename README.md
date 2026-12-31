@@ -63,7 +63,7 @@ Books go to `HOME/books` (or `books` on the external card).
 | START | quick settings | |
 | SELECT | dock (settings, files, statistics, power) | |
 
-Click the left stick or choose **Start â†’ Search library** to search visible titles and archive
+Click the left stick or choose **Start > Search library** to search visible titles and archive
 filenames. Matching ignores ASCII case, spaces and punctuation. Use the D-pad and confirm to type,
 X for space and Back to delete. Press Start to browse results, L1/R1 to page, confirm to launch,
 Back to edit or Y to close.
@@ -93,3 +93,7 @@ Device integration (launch command, power actions, backlight, mixer, library sou
 MIT, see [LICENSE](LICENSE). Bundled fonts (Inter, JetBrains Mono and the reading fonts in
 `assets/fonts/read`, including the optional pack) are under the SIL Open Font License, Lucide icons
 under ISC, stb_image, stb_vorbis, QOI and dr_mp3, dr_flac, dr_wav under MIT/public domain.
+
+### Controller calibration and streaming
+
+Settings includes a two-stick live test. On supported GA36 firmware the optional calibration service adds a guided setup, adjustment preview and saved system-wide ranges. Build Moonlight before staging to include a single Ports entry with first-run pairing and an Fn shortcut overlay. See [handheld setup](docs/HANDHELD.md).

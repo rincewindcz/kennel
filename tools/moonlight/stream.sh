@@ -5,8 +5,12 @@ cd "$(dirname "$0")"
 config=${XDG_CONFIG_HOME:-$HOME/.config}/kennel/moonlight
 hostfile=$config/host
 if [ -f /run/ga36-phone ] && [ -s "$config/phone-host" ]; then hostfile=$config/phone-host; fi
+if [ "${1:-}" = pair ] && [ -n "${2:-}" ]; then
+ host=$2
+else
 if [ ! -s "$hostfile" ]; then echo "Configure $hostfile first." >&2; exit 1;fi
 host=$(cat "$hostfile")
+fi
 case "$host" in ""|-*|*[!a-zA-Z0-9.:-]*) echo 'Expected a hostname or IP address' >&2;exit 1;;esac
 keys=${MOONLIGHT_KEYDIR:-$PWD/keys}
 mkdir -p "$keys"

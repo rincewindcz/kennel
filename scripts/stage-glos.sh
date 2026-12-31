@@ -42,6 +42,16 @@ cp "$repo/platforms/goodluckos.ini" "$dest/platforms/"
 mkdir -p "$stage/.local/share/applications" "$stage/books" "$stage/music"
 cp "$repo/platforms/goodluckos/"{books,terminal,calculator,editor,music,kennel}.puppy "$stage/.local/share/applications/"
 
+# Include the client when built. Never copy pairing data or local settings.
+ml=$repo/build/moonlight
+if [[ -d $ml ]]; then
+    install -d "$dest/moonlight/lib"
+    install -m 0755 "$ml/moonlight" "$ml/desktop.so" "$repo"/tools/moonlight/{stream,launch,setup}.sh "$dest/moonlight/"
+    install -m 0644 "$ml"/lib/*.so* "$dest/moonlight/lib/"
+    sed 's@^COMMAND=.*@COMMAND=sh /home/player/ports/kennel/moonlight/launch.sh@' \
+        "$repo/tools/moonlight/moonlight.puppy" > "$stage/.local/share/applications/moonlight.puppy"
+fi
+
 (cd "$stage" && zip -qr "$repo/build/kennel-glos.zip" ports .local books music)
 (cd "$fonts_stage" && zip -qr "$repo/build/kennel-fonts.zip" ports)
 echo "staged $stage, packed build/kennel-glos.zip ($(du -h "$repo/build/kennel-glos.zip" | cut -f1))"
