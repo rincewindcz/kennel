@@ -1,12 +1,12 @@
-/* GA36 desktop launch profile. SDL2 controller events only. */
+/* GA36 in-stream desktop controls. SDL2 controller events only. */
 extern int SDL_WaitEventTimeout(void*, int);
 extern unsigned SDL_GetTicks(void);
 extern int LiSendMouseMoveEvent(short,short);
 extern int LiSendMouseButtonEvent(char,int);
 extern int LiSendKeyboardEvent(short,char,char);
 extern int LiSendScrollEvent(signed char);
-static int desktop=1,x,y,wheel,clicks;
-static unsigned sticks,last,scroll;
+static int desktop=0,x,y,wheel,clicks;
+static unsigned last,scroll;
 static int speed(int a){
  int v=(a<0?-a:a)-6000;
  return v<=0?0:(a<0?-1:1)*(1+v*v/30000000);
@@ -26,22 +26,41 @@ static void tick(void){
  if((x||y)&&t-last>=15){last=t;LiSendMouseMoveEvent(x,y);}
  if(wheel&&t-scroll>=120){scroll=t;LiSendScrollEvent(wheel);}
 }
+/* Hold Guide (Fn) first. Replay a standalone Guide tap on release. */
+static int guide, chord, replay, neutral;
+static unsigned char saved[56];
 int SDL_WaitEvent(void *ev){
  unsigned char *p=ev;
  for(;;){
+  if(replay){__builtin_memcpy(p,saved,56);replay=0;return 1;}
+  if(neutral){
+   __builtin_memcpy(p,saved,56);
+   *(unsigned *)ev=0x650;
+   p[12]=--neutral;p[13]=0;*(short *)(p+16)=0;
+   return 1;
+  }
   if(desktop)tick();
   int timeout=desktop&&(x||y||wheel)?8:-1;
   if(!SDL_WaitEventTimeout(ev,timeout)){if(timeout<0)return 0;continue;}
   unsigned type=*(unsigned *)ev;
-  if(type==0x654||type==0x100){reset();sticks=0;}
+  if(type==0x654||type==0x100){reset();guide=chord=desktop=0;}
   if(type<0x650||type>0x652)return 1;
   int b=p[12],down=type==0x651;
-  if(type!=0x650&&(b==7||b==8)){
-   unsigned bit=1u<<(b-7);
-   if(down)sticks|=bit;else sticks&=~bit;
-   if(down&&sticks==3){reset();desktop=!desktop;}
-   if(!down)return 1;
-   if(desktop||sticks==3)continue;
+  if(type!=0x650 && b==5){
+   if(down){if(!guide)guide=1;continue;}
+   int tap=guide==1;
+   guide=0;
+   if(!tap)continue;
+   __builtin_memcpy(saved,p,56);replay=1;
+   *(unsigned *)ev=0x651;p[13]=1;return 1;
+  }
+  if(type!=0x650 && b==10){
+   if(chord){if(!down)chord=0;continue;}
+   if(down && guide){
+    chord=1;guide=2;reset();desktop=!desktop;
+    __builtin_memcpy(saved,p,56);neutral=6;
+    continue;
+   }
   }
   if(!desktop)return 1;
   if(type==0x650){

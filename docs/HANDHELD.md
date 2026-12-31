@@ -47,7 +47,11 @@ The root-owned directory /opt/ga36-usb contains executable check, live, phone-dh
 
 Automatic mode prepares NCM when USB power drops and the controller reports a detached cable. Allow about three seconds between hosts. On a configured connection without carrier it falls back to MTP after about seven seconds. This is a heuristic. A PC with an NCM driver may need PC files mode. Finish transfers before switching modes. Android Ethernet tethering still requires enabling sharing on the phone. The kernel supplies MAC addresses unless the integrator provides a device-local host-addr. The portable variant has not been tested with every phone. Optional phone-ssh is a local executable hook. No SSH service or credentials are installed by these scripts.
 
-## Optional Moonlight Desktop
+## Optional Moonlight controls
+
+Launch Moonlight in gamepad mode. Hold Fn (SDL Guide) and press R1 to toggle mouse control in the same stream. Repeat to return to the game. A standalone Fn tap is sent on release. Release sticks and buttons before switching. In mouse mode the left stick moves the pointer, the right stick scrolls vertically, A/B click left/right, X toggles the Windows on-screen keyboard, Y opens Start and the D-pad sends arrow keys. The Windows shortcuts require host keyboard input. Without desktop.so the entry streams with standard Moonlight controls.
+
+Run the simulated SDL event test with cc test-desktop.c -o test-desktop and ./test-desktop.
 
 Use a compatible Moonlight Embedded build with SDL2, tested with the GA36 build based on v2.7.1. The desktop input adapter expects that build's SDL2 event layout and exported input functions. It does not work with Moonlight Qt. Build desktop.so for the target with cc -shared -fPIC -O2 desktop.c -o desktop.so. Put the client, lib directory, adapter and executable stream.sh in /opt/ga36-moonlight and install moonlight.puppy like the scanner entry.
 
