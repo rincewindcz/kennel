@@ -683,7 +683,7 @@ void App::automate(std::vector<KeyEvent>& keys) {
     static const std::pair<const char*, Key> names[] = {
         {"up", Key::Up}, {"down", Key::Down}, {"left", Key::Left}, {"right", Key::Right}, {"a", Key::Confirm},
         {"b", Key::Back}, {"x", Key::X}, {"y", Key::Y}, {"l1", Key::L1}, {"r1", Key::R1}, {"l2", Key::L2},
-        {"r2", Key::R2}, {"start", Key::Start}, {"select", Key::Select}};
+        {"r2", Key::R2}, {"l3", Key::L3}, {"start", Key::Start}, {"select", Key::Select}};
     if (tok.rfind("wait:", 0) == 0) scriptAt_ = anim::now() + atoi(tok.c_str() + 5) / 1000.0;
     else if (tok.rfind("shot:", 0) == 0) shot_ = tok.substr(5);
     else if (tok == "quit") running_ = false;

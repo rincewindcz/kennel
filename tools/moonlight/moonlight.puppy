@@ -1,0 +1,12 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Moonlight
+DESCRIPTION=Stream the PC desktop over USB with Sunshine
+COMMAND=/opt/ga36-moonlight/stream.sh
+
+
+[ENTRY]
+CATEGORY=Ports
+NAME=Moonlight Desktop
+DESCRIPTION=Left stick mouse, A/B clicks, X keyboard, Y Start, L3+R3 game mode
+COMMAND=/opt/ga36-moonlight/stream.sh desktop

@@ -59,8 +59,16 @@ Books go to `HOME/books` (or `books` on the external card).
 | Y | favourite | |
 | L1 / R1 | 5 cards | page |
 | L2 / R2 | previous / next letter | |
+| L3 | search library | |
 | START | quick settings | |
 | SELECT | dock (settings, files, statistics, power) | |
+
+Click the left stick or choose **Start â†’ Search library** to search visible titles and archive
+filenames. Matching ignores ASCII case, spaces and punctuation. Use the D-pad and confirm to type,
+X for space and Back to delete. Press Start to browse results, L1/R1 to page, confirm to launch,
+Back to edit or Y to close.
+
+See [optional handheld integrations](docs/HANDHELD.md) for game metadata, save synchronization and GA36 USB support.
 
 ## Build
 

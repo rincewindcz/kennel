@@ -1,5 +1,7 @@
 #include "details.h"
 
+#include <fstream>
+
 #include "art.h"
 #include "expert.h"
 #include "paths.h"
@@ -17,10 +19,38 @@ void DetailsScreen::build() {
     const Entry* e = app.catalog.find(id_);
     menu_.items.clear();
     if (!e) return;
+    // Read one system only, on demand. Named entries can point to art
+    // even when a box image has not yet been downloaded.
+    facts_.clear();
+    synopsis_.clear();
+    gameTitle_.clear();
+    const auto& key = e->path.empty() ? e->art : e->path;
+    auto system = baseName(dirName(key));
+    if (!key.empty() && !system.empty() && system != "." && system != "..") {
+        std::ifstream index(paths.config + "/metadata/" + system + ".tsv");
+        std::string line;
+        while (std::getline(index, line)) {
+            if (line.compare(0, key.size(), key) != 0 || line[key.size()] != '\t') continue;
+            auto first = line.find('\t', key.size() + 1);
+            if (first == std::string::npos) continue;
+            auto second = line.find('\t', first + 1);
+            if (second == std::string::npos) continue;
+            gameTitle_ = line.substr(key.size() + 1, first - key.size() - 1);
+            facts_ = line.substr(first + 1, second - first - 1);
+            synopsis_ = line.substr(second + 1);
+            break;
+        }
+    }
     std::string id = id_;
     menu_.items.push_back(items::action("play", "Play", [id] {
         if (const Entry* e = app.catalog.find(id)) app.launch(*e);
     }));
+    if (!facts_.empty() || !synopsis_.empty()) {
+        auto body = gameTitle_ + "\n\n" + facts_ + "\n\n" + synopsis_;
+        menu_.items.push_back(items::link("file-text", "Game info", [body] {
+            app.push(std::make_unique<TextScreen>("Game info", "file-text", [body] { return body; }));
+        }));
+    }
     menu_.items.push_back(items::toggle("star", "Favorite", [id] { return app.stats.isFavorite(id); },
                                         [id](bool on) {
                                             if (on != app.stats.isFavorite(id)) app.stats.toggleFavorite(id);
@@ -129,7 +159,7 @@ void DetailsScreen::draw() {
     // Title, description and actions on the right.
     float rx = card.x + card.w + 24 + dx * 2, rw = gfx.W - rx - 20;
     float ty = 46;
-    auto lines = gfx.wrap(Font::Title, e->title, rw, 2);
+    auto lines = gfx.wrap(Font::Title, gameTitle_.empty() ? e->title : gameTitle_, rw, 2);
     for (const auto& l : lines) {
         gfx.text(Font::Title, l, rx, ty, fade(theme::text, t));
         ty += gfx.lineHeight(Font::Title);
@@ -138,7 +168,11 @@ void DetailsScreen::draw() {
     if (!e->tags.empty()) sub += "  \xC2\xB7  " + e->tags;
     gfx.text(Font::Small, sub, rx, ty + 2, fade(theme::dim, t), rw);
     ty += 24;
-    if (!e->description.empty() && e->description != e->category)
+    if (!facts_.empty())
+        ty += gfx.paragraph(Font::SmallBold, facts_, rx, ty, rw, fade(theme::dim, t), 2) + 4;
+    if (!synopsis_.empty())
+        ty += gfx.paragraph(Font::Small, synopsis_, rx, ty, rw, fade(theme::text, t), 3) + 4;
+    else if (!e->description.empty() && e->description != e->category)
         ty += gfx.paragraph(Font::Small, e->description, rx, ty, rw, fade(theme::faint, t), 2) + 4;
     ty = std::max(ty + 8, 150.f);
     menu_.draw({rx - 12, ty, rw + 20, gfx.H - 40 - ty}, t);

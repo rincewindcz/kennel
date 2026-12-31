@@ -1,0 +1,21 @@
+#!/bin/sh
+# Read-only preflight for the goodluckOS GA36-MB device-mode gadget.
+set -eu
+fail(){ echo "Unsupported USB layout: $*" >&2; exit 1; }
+grep -qx 'ID=goodluckos' /etc/os-release || fail firmware
+tr '\000' '\n' </proc/device-tree/compatible | grep -qx 'ga36mb,ga36mb-a23-handheld' || fail board
+set -- /sys/class/udc/*
+[ "$#" = 1 ] && [ -r "$1/state" ] || fail controller
+[ -r /sys/class/power_supply/axp20x-usb/online ] || fail power
+g=/sys/kernel/config/usb_gadget/g1
+for path in configs/c.1/strings/0x409 functions/acm.usb0 functions/ffs.mtp;do
+ [ -d "$g/$path" ] || fail "$path"
+done
+[ -e /dev/ffs-mtp/ep1 ] || fail MTP
+for link in "$g"/configs/c.1/*;do
+ [ -L "$link" ] || continue
+ case "$link" in */acm.usb0|*/ffs.mtp|*/ncm.usb0) ;; *) fail "unrecognized function";; esac
+done
+[ -x /opt/ga36-usb/busybox ] || fail DHCP
+[ -x /opt/ga36-usb/phone-dhcp ] || fail callback
+echo "GA36 MTP prerequisites detected. NCM still requires a tether test."

@@ -1,0 +1,187 @@
+#!/bin/sh
+D=/opt/ga36-usb
+"$D/check" || exit 1
+G=/sys/kernel/config/usb_gadget/g1
+cd "$G" || exit 1
+u=$(ls /sys/class/udc)
+state=/sys/class/udc/$u/state
+c=configs/c.1
+n=functions/ncm.usb0
+r=/run/ga36-live
+mkdir -p "$r"
+if [ -s "$r/pid" ] && kill -0 "$(cat "$r/pid")" 2>/dev/null; then exit 1; fi
+echo $$ > "$r/pid"
+echo auto > "$r/mode"
+chown player "$r/mode"
+dhcp=
+log(){ echo "$(cut -d. -f1 /proc/uptime) $*" >> /tmp/liveusb.log; }
+down(){
+ if [ -n "$dhcp" ]; then
+  kill "$dhcp" 2>/dev/null
+  dhcp=
+  ip addr flush dev usb0 2>/dev/null
+  log "DHCP stopped"
+ fi
+ if [ -s /run/phone-ssh.pid ]; then
+  p=$(cat /run/phone-ssh.pid)
+  if [ "$(readlink /proc/$p/exe)" = "$D/dropbear" ]; then kill "$p"; fi
+  rm -f /run/phone-ssh.pid
+ fi
+ rm -f /run/ga36-phone
+}
+up(){
+ if [ -n "$dhcp" ] && kill -0 "$dhcp" 2>/dev/null; then return; fi
+ touch /run/ga36-phone
+ "$D/busybox" udhcpc -f -i usb0 -s "$D/phone-dhcp" -p /run/ga36-phone.pid -t 3 -T 2 -A 3 </dev/null >/tmp/ga36-live-dhcp.log 2>&1 &
+ dhcp=$!
+ if [ -x "$D/phone-ssh" ]; then "$D/phone-ssh" || log "SSH failed";fi
+ if [ -x /opt/ga36-sync/watch.sh ] && [ ! -f /home/player/.ga36-sync/disabled ] && ! pidof watch.sh >/dev/null && [ ! -f "$r/sync" ]; then
+  su -s /bin/sh player -c 'exec /opt/ga36-sync/watch.sh' </dev/null >/tmp/ga36-watch.log 2>&1 &
+  touch "$r/sync"
+ fi
+ log "Ethernet active"
+}
+trap 'down; rm -f "$r/pid"; exit 0' TERM INT
+mtp(){
+ echo 0x0104 >idProduct
+ echo 0x0100 >bcdDevice
+ echo 'Serial + MTP' >$c/strings/0x409/configuration
+ ln -s functions/acm.usb0 "$c/"
+ ln -s functions/ffs.mtp "$c/"
+ echo "$u" >UDC && return 0
+ rm -f "$c/ffs.mtp"
+ echo "$u" >UDC
+ return 1
+}
+network(){
+ mkdir -p "$n" || return 1
+ # Let configfs generate addresses. A host-specific override stays on the device.
+ if [ -s "$D/host-addr" ];then
+  cat "$D/host-addr" >"$n/host_addr" || return 1
+ fi
+ echo 0x0106 >idProduct
+ echo 0x0200 >bcdDevice
+ echo 'Network + Serial' >$c/strings/0x409/configuration
+ ln -s "$n" "$c/" || return 1
+ ln -s functions/acm.usb0 "$c/" || return 1
+ echo "$u" >UDC || return 1
+ ip link set usb0 up
+}
+clearlinks(){
+ rm -f "$c/acm.usb0" "$c/ffs.mtp" "$c/ncm.usb0"
+ if [ -d "$n" ];then rmdir "$n";fi
+}
+switchto(){
+ log "setting $1"
+ down
+ if [ -n "$(cat UDC)" ];then
+  sync
+  echo >UDC || return 1
+  sleep 0.6
+ fi
+ clearlinks
+ profile=$1
+ if [ "$profile" = phone ];then
+  if ! network;then
+   log "NCM failed, restoring MTP"
+   if [ -n "$(cat UDC)" ];then echo >UDC;fi
+   clearlinks
+   profile=files
+   mtp || return 1
+  fi
+ else mtp || return 1;fi
+ echo "$profile" >"$r/active"
+ if [ "$profile" = files ];then grace=12;else grace=0;fi
+ log "active $profile"
+ count=0
+}
+profile=files
+count=0
+pending=0
+grace=0
+if [ "$1" = resume ]; then
+ profile=$(cat "$r/active")
+ case "$profile" in files|phone) ;; *) exit 1;; esac
+elif [ "$1" = boot ]; then
+ switchto phone || exit 1
+else
+ echo files >"$r/active"
+fi
+last=auto
+prev=
+was=1
+settled=0
+absent=0
+while :; do
+ sleep 0.5
+ IFS= read -r mode <"$r/mode" || mode=auto
+ case "$mode" in files|phone|auto) ;; *) mode=auto;; esac
+ IFS= read -r st <"$state" || continue
+ if [ "$mode" != "$last" ]; then
+  last=$mode; pending=1; settled=0; count=0;log "request $mode"
+ fi
+ IFS= read -r power </sys/class/power_supply/axp20x-usb/online || power=unknown
+ link=-
+ if [ -e /sys/class/net/usb0/carrier ];then IFS= read -r link </sys/class/net/usb0/carrier || link=?;fi
+ snapshot="$power $st $profile $mode carrier=$link"
+ if [ "$snapshot" != "$prev" ];then log "$snapshot";prev=$snapshot;fi
+ if [ "$power" = 0 ];then
+  if [ "$was" = 1 ];then
+   log unplug
+   pending=1;settled=0;count=0;absent=0;grace=0
+   down
+  fi
+  # Enumerate as NCM on the first contact with a new host. Some phones
+  # suspend MTP before the configuration-based handoff can run.
+  if [ "$pending" = 1 ] && [ "$st" = "not attached" ] && [ "$mode" != files ];then
+   if [ "$profile" != phone ];then
+    log "preparing NCM while detached"
+    switchto phone || break
+   fi
+   pending=0
+  fi
+  was=0
+  continue
+ fi
+ was=1
+ case "$st" in
+  configured) absent=0;grace=0;;
+  suspended)
+   # Honor an explicit request even if the host has suspended the bus.
+   if [ "$pending" = 1 ] && [ "$mode" != auto ] && [ "$mode" != "$profile" ];then
+    pending=0
+    switchto "$mode" || break
+   fi
+   continue;;
+  *)
+   if [ "$grace" -gt 0 ];then grace=$((grace-1));continue;fi
+   absent=$((absent+1))
+   if [ "$absent" -eq 3 ];then
+    log disconnected
+    pending=1;settled=0;count=0;down
+   fi
+   continue;;
+ esac
+ if [ "$pending" = 1 ];then
+  pending=0
+  target=$mode
+  [ "$target" = auto ] && target=phone
+  if [ "$target" != "$profile" ];then
+   switchto "$target" || break
+   continue
+  fi
+ fi
+ [ "$profile" = phone ] || continue
+ IFS= read -r carrier </sys/class/net/usb0/carrier || carrier=0
+ if [ "$carrier" = 1 ];then
+  settled=1;count=0;up
+ elif [ "$mode" = auto ] && [ "$settled" = 0 ];then
+  count=$((count+1))
+  if [ "$count" -ge 14 ];then
+   switchto files || break
+  fi
+ fi
+done
+log "switch error"
+down
+rm -f "$r/pid"
