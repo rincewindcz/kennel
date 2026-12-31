@@ -9,7 +9,7 @@ static int desktop=0,x,y,wheel,clicks;
 static unsigned last,scroll;
 static int speed(int a){
  int v=(a<0?-a:a)-6000;
- return v<=0?0:(a<0?-1:1)*(1+v*v/30000000);
+ return v<=0?0:(a<0?-1:1)*(1+v*v/10000000);
 }
 static void reset(void){
  if(clicks&1)LiSendMouseButtonEvent(8,1);
@@ -26,13 +26,30 @@ static void tick(void){
  if((x||y)&&t-last>=15){last=t;LiSendMouseMoveEvent(x,y);}
  if(wheel&&t-scroll>=120){scroll=t;LiSendScrollEvent(wheel);}
 }
-/* Hold Guide (Fn) first. Replay a standalone Guide tap on release. */
-static int guide, chord, replay, neutral;
+static int guide,neutral,monitor=1;
+static unsigned swallowed;
+#ifndef DISPLAY_COUNT
+#define DISPLAY_COUNT 4
+#endif
+#if DISPLAY_COUNT < 1 || DISPLAY_COUNT > 9
+#error DISPLAY_COUNT must be 1 through 9
+#endif
+static void display(int direction){
+ monitor=(monitor-1+DISPLAY_COUNT+direction)%DISPLAY_COUNT+1;
+ key(0x11,1,2);key(0x12,1,6);key(0x10,1,7);
+ key(0x6f+monitor,1,7);key(0x6f+monitor,0,7);
+ key(0x10,0,6);key(0x12,0,2);key(0x11,0,0);
+}
+static void win(int k){
+ key(0x5b,1,8);
+ if(k){key(k,1,8);key(k,0,8);}
+ key(0x5b,0,0);
+}
+#include "overlay.h"
 static unsigned char saved[56];
 int SDL_WaitEvent(void *ev){
  unsigned char *p=ev;
  for(;;){
-  if(replay){__builtin_memcpy(p,saved,56);replay=0;return 1;}
   if(neutral){
    __builtin_memcpy(p,saved,56);
    *(unsigned *)ev=0x650;
@@ -43,24 +60,33 @@ int SDL_WaitEvent(void *ev){
   int timeout=desktop&&(x||y||wheel)?8:-1;
   if(!SDL_WaitEventTimeout(ev,timeout)){if(timeout<0)return 0;continue;}
   unsigned type=*(unsigned *)ev;
-  if(type==0x654||type==0x100){reset();guide=chord=desktop=0;}
+  if(type==0x654||type==0x100){reset();guide=swallowed=desktop=0;}
   if(type<0x650||type>0x652)return 1;
   int b=p[12],down=type==0x651;
   if(type!=0x650 && b==5){
-   if(down){if(!guide)guide=1;continue;}
-   int tap=guide==1;
-   guide=0;
-   if(!tap)continue;
-   __builtin_memcpy(saved,p,56);replay=1;
-   *(unsigned *)ev=0x651;p[13]=1;return 1;
+   guide=down;
+   if(down){reset();__builtin_memcpy(saved,p,56);neutral=6;}
+   continue;
   }
-  if(type!=0x650 && b==10){
-   if(chord){if(!down)chord=0;continue;}
-   if(down && guide){
-    chord=1;guide=2;reset();desktop=!desktop;
-    __builtin_memcpy(saved,p,56);neutral=6;
-    continue;
+  if(type!=0x650 && b<32 && (swallowed&(1u<<b))){
+   if(!down)swallowed&=~(1u<<b);
+   continue;
+  }
+  if(guide){
+   if(type==0x650)continue;
+   if(!down)return 1;
+   if(b<32)swallowed|=1u<<b;
+   switch(b){
+    case 10:desktop=!desktop;break;
+    case 11:win(0xbb);break;
+    case 12:win(0xbd);break;
+    case 13:display(-1);break;
+    case 14:display(1);break;
+    case 1:win(0x1b);break;
+    case 2:keyboard();break;
+    case 3:win(0);break;
    }
+   continue;
   }
   if(!desktop)return 1;
   if(type==0x650){

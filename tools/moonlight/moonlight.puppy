@@ -1,5 +1,5 @@
 [ENTRY]
 CATEGORY=Ports
 NAME=Moonlight
-DESCRIPTION=Fn + R1 toggles mouse. Left stick moves, A/B click, X keyboard, Y Start.
+DESCRIPTION=Hold Fn for controls. R1 mouse, D-pad zoom and displays, B stop zoom.
 COMMAND=/opt/ga36-moonlight/stream.sh

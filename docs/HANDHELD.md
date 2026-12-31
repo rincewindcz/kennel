@@ -19,7 +19,7 @@ Use UTF-8 and one line per record. The scanner writes both keys. A separate meta
 
 Build from tools/library with Go 1.23 or later. Run go test ./... before building. For the A23 use CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o scan .
 
-Copy scan and start.sh into ~/.config/kennel/scan-v1 and systems.json into its data subdirectory. Install tool.puppy under ~/.local/share/applications with the launcher in ~/ports/kennel. Select Tools â†’ Update game library. To run without network access, use sh ~/.config/kennel/scan-v1/start.sh offline.
+Copy scan and start.sh into ~/.config/kennel/scan-v1 and systems.json into its data subdirectory. Install tool.puppy under ~/.local/share/applications with the launcher in ~/ports/kennel. Select Tools Ã¢â€ â€™ Update game library. To run without network access, use sh ~/.config/kennel/scan-v1/start.sh offline.
 
 The supplied systems.json describes folder names under ~/roms, Libretro system IDs, extensions, display names and optional locally trusted command templates. Leave templates empty for ordinary archive entries. The legacy named-entry importer reads an existing ga36-v1/games.puppy catalog. No personal catalogs are bundled.
 
@@ -49,7 +49,19 @@ Automatic mode prepares NCM when USB power drops and the controller reports a de
 
 ## Optional Moonlight controls
 
-Launch Moonlight in gamepad mode. Hold Fn (SDL Guide) and press R1 to toggle mouse control in the same stream. Repeat to return to the game. A standalone Fn tap is sent on release. Release sticks and buttons before switching. In mouse mode the left stick moves the pointer, the right stick scrolls vertically, A/B click left/right, X toggles the Windows on-screen keyboard, Y opens Start and the D-pad sends arrow keys. The Windows shortcuts require host keyboard input. Without desktop.so the entry streams with standard Moonlight controls.
+Moonlight Embedded is installed separately. Start a stream in gamepad mode and hold Fn (SDL Guide) for a local controls menu. Release Fn to dismiss it. The adapter reserves Guide for this menu.
+
+| While holding Fn | Action |
+| --- | --- |
+| R1 | Toggle gamepad and mouse |
+| D-pad up / down | Zoom in / out using Windows Magnifier |
+| B | Close Magnifier |
+| D-pad left / right | Request previous / next Sunshine display |
+| X / Y | Toggle Windows keyboard / open Start |
+
+Zoom affects the host desktop and can persist after disconnect. Win + Esc closes Magnifier locally. Sunshine receives Ctrl + Alt + Shift + F1 through F4 by default. Compile with -DDISPLAY_COUNT=2 for two monitors (supported range 1 to 9). The menu tracks the requested index starting at 1, without host feedback. Sunshine ordering may differ from Windows numbering.
+
+In mouse mode the left stick moves the pointer, right stick scrolls vertically, A/B click left/right, X toggles the keyboard, Y opens Start and the D-pad sends arrow keys. Release sticks and buttons before switching. Without desktop.so the entry streams with standard controls. Keep overlay.h beside desktop.c when building.
 
 Run the simulated SDL event test with cc test-desktop.c -o test-desktop and ./test-desktop.
 
