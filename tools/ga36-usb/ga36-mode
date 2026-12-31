@@ -1,0 +1,7 @@
+#!/bin/sh
+r=/run/ga36-live
+case "$1" in
+ get) cat "$r/mode" 2>/dev/null || echo files;;
+ files|phone|auto) test -w "$r/mode" && echo "$1" >"$r/mode";;
+ *) exit 1;;
+esac

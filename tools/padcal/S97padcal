@@ -1,0 +1,22 @@
+#!/bin/sh
+bin=/usr/local/bin/kennel-pad
+case "$1" in
+ start)
+    [ ! -S /run/kennel-pad.sock ] || exit 0
+    export PAD_GID=$(id -g player) || exit 1
+    for n in 1 2 3; do
+        [ -c /dev/input/js0 ] && break
+        sleep 1
+    done
+    "$bin" </dev/null >/run/kennel-pad.log 2>&1 &
+    echo $! >/run/kennel-pad.pid
+    for n in 1 2 3 4 5; do
+        [ -S /run/kennel-pad.sock ] && exit 0
+        sleep 0.1
+    done
+    exit 1;;
+ stop)
+    pid=$(cat /run/kennel-pad.pid) || exit 1
+    [ "$(readlink /proc/$pid/exe)" = "$bin" ] || exit 1
+    kill "$pid" && rm -f /run/kennel-pad.pid /run/kennel-pad.sock;;
+esac

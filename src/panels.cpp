@@ -1,3 +1,4 @@
+#include "romsearch.h"
 #include "panels.h"
 
 #include "battery.h"
@@ -77,6 +78,7 @@ MenuPanel::MenuPanel(std::string title, std::vector<MenuItem> items, bool closeO
 
 QuickPanel::QuickPanel() : MenuPanel("Quick settings", {}, false) {
     auto& m = menu_.items;
+    m.push_back(items::link("type", "Search library", [] { app.push(std::make_unique<RomSearch>()); }));
     if (sys.battery.capacity >= 0)
         m.push_back(items::info("battery-full", "Battery", [] { return describeEstimate(sys.battery, batteryLog.estimate(sys.battery)); }));
     if (sys.hasBacklight())

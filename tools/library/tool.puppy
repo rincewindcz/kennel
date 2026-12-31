@@ -1,0 +1,5 @@
+[ENTRY]
+CATEGORY=Tools
+NAME=Update game library
+DESCRIPTION=Scan ROMs, download missing box art and update game details
+COMMAND=$HOME/ports/kennel/kennel-term -e 'sh $HOME/.config/kennel/scan-v1/start.sh'

@@ -1,0 +1,4 @@
+usb_mode=/usr/local/bin/ga36-mode get
+usb_mode_set=/usr/local/bin/ga36-mode %m
+usb_modes=Automatic:auto:folder-sync;PC files:files:folder-sync;Phone tether:phone:network
+usb_network=usb0

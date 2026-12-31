@@ -34,7 +34,12 @@ exec 3<&0
 /bin/sh -c "$cmd" <&3 3<&- &
 child=$!
 exec 3<&-
-trap 'kill -TERM "$child" 2>/dev/null' TERM INT HUP
+# appctl stops the entire process group. RetroArch already receives TERM and
+# a second signal can interrupt cleanup before the core has finished unloading.
+case "$cmd" in
+    retroarch" "*|/usr/bin/retroarch" "*) trap ':' TERM INT HUP ;;
+    *) trap 'kill -TERM "$child" 2>/dev/null' TERM INT HUP ;;
+esac
 while :; do
     wait "$child"
     rc=$?

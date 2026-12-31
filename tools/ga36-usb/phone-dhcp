@@ -1,0 +1,9 @@
+#!/bin/sh
+case "$1" in
+ deconfig) ip addr flush dev usb0; ip link set usb0 up;;
+ bound|renew)
+ ip addr flush dev usb0
+ ip addr add "$ip/${mask:-24}" dev usb0 || exit 1
+ for gw in $router; do ip route add default via "$gw" dev usb0 && break; done
+ ;;
+esac

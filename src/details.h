@@ -15,5 +15,6 @@ public:
 private:
     void build();
     std::string id_;
+    std::string facts_, synopsis_, gameTitle_;
     Menu menu_;
 };

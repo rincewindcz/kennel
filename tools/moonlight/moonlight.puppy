@@ -1,0 +1,5 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Moonlight
+DESCRIPTION=Hold Fn for controls. R1 mouse, D-pad zoom and displays, B stop zoom.
+COMMAND=/opt/ga36-moonlight/stream.sh

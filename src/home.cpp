@@ -1,3 +1,4 @@
+#include "romsearch.h"
 #include "home.h"
 
 #include <algorithm>
@@ -210,6 +211,7 @@ void HomeScreen::jumpLetter(int dir) {
 }
 
 void HomeScreen::input(const KeyEvent& ev) {
+    if (ev.key == Key::L3) { app.push(std::make_unique<RomSearch>()); return; }
     if (rows_.empty()) return;
     Row& r = rows_[row_];
     int n = (int)r.entries.size();
@@ -264,7 +266,7 @@ void HomeScreen::input(const KeyEvent& ev) {
 std::vector<Hint> HomeScreen::hints() const {
     const Entry* e = selected();
     if (!e) return {{Key::Start, "Quick settings"}};
-    return {{Key::Confirm, "Play"},
+    return {{Key::Confirm, "Play"}, {Key::L3, "Search"},
             {Key::X, "Details"},
             {Key::Y, app.stats.isFavorite(e->id) ? "Unfavorite" : "Favorite"},
             {Key::Start, "Quick"}};

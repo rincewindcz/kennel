@@ -20,6 +20,9 @@ public:
     void tick(std::vector<KeyEvent>& out);
     int timeoutMs() const;
     void releaseAll();
+    int stickAxis(int index) const {
+        return pad_ ? SDL_GetGamepadAxis(pad_, static_cast<SDL_GamepadAxis>(index)) : 0;
+    }
     std::string label(Key k) const;
     std::string padName() const;
 

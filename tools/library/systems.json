@@ -1,0 +1,182 @@
+{
+  "atari2600": [
+    "Atari - 2600",
+    "a26;bin;zip;7z",
+    "Atari 2600",
+    ""
+  ],
+  "cps1": [
+    "FBNeo - Arcade Games",
+    "zip;7z",
+    "CPS1",
+    ""
+  ],
+  "cps2": [
+    "FBNeo - Arcade Games",
+    "zip;7z",
+    "CPS2",
+    ""
+  ],
+  "cps3": [
+    "FBNeo - Arcade Games",
+    "zip;7z",
+    "CPS3",
+    ""
+  ],
+  "dreamcast": [
+    "Sega - Dreamcast",
+    "cdi;gdi;chd;cue;m3u;zip;7z",
+    "Dreamcast",
+    ""
+  ],
+  "nes": [
+    "Nintendo - Nintendo Entertainment System",
+    "nes;unf;unif;fds;zip;7z",
+    "NES and Famicom",
+    ""
+  ],
+  "famicom": [
+    "Nintendo - Nintendo Entertainment System",
+    "nes;unf;unif;fds;zip;7z",
+    "NES and Famicom",
+    ""
+  ],
+  "gamegear": [
+    "Sega - Game Gear",
+    "gg;zip;7z",
+    "Game Gear",
+    ""
+  ],
+  "gg": [
+    "Sega - Game Gear",
+    "gg;zip;7z",
+    "Game Gear",
+    ""
+  ],
+  "gb": [
+    "Nintendo - Game Boy",
+    "gb;dmg;zip;7z",
+    "Game Boy",
+    ""
+  ],
+  "gbc": [
+    "Nintendo - Game Boy Color",
+    "gb;gbc;zip;7z",
+    "Game Boy Color",
+    ""
+  ],
+  "gba": [
+    "Nintendo - Game Boy Advance",
+    "gba;zip;7z",
+    "Game Boy Advance",
+    ""
+  ],
+  "genesis": [
+    "Sega - Mega Drive - Genesis",
+    "smd;gen;md;bin;zip;7z",
+    "Genesis and Mega Drive",
+    ""
+  ],
+  "megadrive": [
+    "Sega - Mega Drive - Genesis",
+    "smd;gen;md;bin;zip;7z",
+    "Genesis and Mega Drive",
+    ""
+  ],
+  "mame": [
+    "MAME",
+    "zip;7z",
+    "Arcade",
+    ""
+  ],
+  "n64": [
+    "Nintendo - Nintendo 64",
+    "z64;v64;n64;zip;7z",
+    "Nintendo 64",
+    ""
+  ],
+  "nds": [
+    "Nintendo - Nintendo DS",
+    "nds;zip;7z",
+    "Nintendo DS",
+    ""
+  ],
+  "neogeo": [
+    "FBNeo - Arcade Games",
+    "zip;7z",
+    "Neo Geo",
+    ""
+  ],
+  "ngp": [
+    "SNK - Neo Geo Pocket",
+    "ngp;ngc;zip;7z",
+    "Neo Geo Pocket",
+    ""
+  ],
+  "ngpc": [
+    "SNK - Neo Geo Pocket Color",
+    "ngc;ngpc;ngp;zip;7z",
+    "Neo Geo Pocket Color",
+    ""
+  ],
+  "pcengine": [
+    "NEC - PC Engine - TurboGrafx 16",
+    "pce;cue;chd;zip;7z",
+    "PC Engine",
+    ""
+  ],
+  "psp": [
+    "Sony - PlayStation Portable",
+    "iso;cso;pbp;pbp;zip;7z",
+    "PSP",
+    ""
+  ],
+  "psx": [
+    "Sony - PlayStation",
+    "cue;chd;pbp;pbp;m3u;img;iso;zip;7z",
+    "PlayStation",
+    ""
+  ],
+  "sega32x": [
+    "Sega - 32X",
+    "32x;bin;smd;zip;7z",
+    "Sega 32X",
+    ""
+  ],
+  "segacd": [
+    "Sega - Mega-CD - Sega CD",
+    "cue;chd;m3u;zip;7z",
+    "Sega CD",
+    ""
+  ],
+  "mastersystem": [
+    "Sega - Master System - Mark III",
+    "sms;zip;7z",
+    "Master System",
+    ""
+  ],
+  "sms": [
+    "Sega - Master System - Mark III",
+    "sms;zip;7z",
+    "Master System",
+    ""
+  ],
+  "sg-1000": [
+    "Sega - SG-1000",
+    "sg;sc;bin;zip;7z",
+    "SG-1000",
+    ""
+  ],
+  "snes": [
+    "Nintendo - Super Nintendo Entertainment System",
+    "sfc;smc;fig;zip;7z",
+    "SNES",
+    ""
+  ],
+  "wonderswancolor": [
+    "Bandai - WonderSwan Color",
+    "ws;wsc;zip;7z",
+    "WonderSwan Color",
+    ""
+  ]
+}
